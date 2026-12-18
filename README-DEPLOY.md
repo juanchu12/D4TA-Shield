@@ -97,6 +97,8 @@ En Proxmox, un webhook o script pull+compose recrea los contenedores tras push a
 - [ ] Upload PDF → analyze → report con disclaimer
 - [ ] Discrepancias visibles si regla ≠ LLM
 - [ ] "Marcar como revisada" genera audit log
+- [ ] SEO: `curl -s https://shield.yourd4ta.com/robots.txt` (con `Sitemap`), `/sitemap.xml` y `/llms.txt` responden 200; `/og.png` es 1200×630
+- [ ] `NEXT_PUBLIC_SITE_URL` coincide con el dominio público (ver README, «SEO y descubribilidad»)
 
 ---
 
