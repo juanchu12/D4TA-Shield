@@ -1,12 +1,10 @@
-"use client";
-
 import { AlertTriangle } from "lucide-react";
 import { brand } from "@/lib/brand";
 
 export function LegalDisclaimer({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className={`flex gap-3 rounded-[var(--radius-panel)] border px-4 py-3 ${compact ? "text-xs" : "text-sm"}`}
+      className={`flex gap-3 rounded-[var(--radius-panel)] border px-4 py-3 ${compact ? "text-[13px]" : "text-sm"}`}
       style={{
         background: "rgba(245, 165, 36, 0.08)",
         borderColor: "rgba(245, 165, 36, 0.25)",

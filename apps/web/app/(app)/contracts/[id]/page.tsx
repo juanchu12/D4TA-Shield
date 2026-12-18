@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { AlertOctagon, CheckCircle2, Loader2 } from "lucide-react";
-import { GlassCard, RiskBadge } from "@/components";
+import { Panel, RiskBadge } from "@/components";
 import { getReport, reviewFlag } from "@/lib/api";
 import { brand, riskColor, type RiskLevel } from "@/lib/brand";
 
@@ -93,7 +93,7 @@ export default function ContractPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">{filename}</h1>
-          <Link href="/discrepancies" className="mt-1 inline-flex items-center gap-1 text-sm text-[var(--indigo)]">
+          <Link href="/discrepancies" className="mt-1 inline-flex items-center gap-1 text-sm text-[var(--blue-light)]">
             <AlertOctagon className="h-4 w-4" />
             Ver discrepancias prioritarias
           </Link>
@@ -101,7 +101,7 @@ export default function ContractPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <GlassCard className="max-h-[70vh] overflow-auto">
+        <Panel className="max-h-[70vh] overflow-auto">
           <h2 className="font-display mb-4 text-lg font-semibold">Documento</h2>
           <div className="space-y-4">
             {clauses.map((clause) => {
@@ -121,37 +121,37 @@ export default function ContractPage() {
                   type="button"
                   onClick={() => setSelected(clause.id)}
                   className={`block w-full rounded-xl p-4 text-left transition ${highlight} ${
-                    selected === clause.id ? "ring-1 ring-[var(--indigo)]" : ""
+                    selected === clause.id ? "ring-1 ring-[var(--blue-light)]" : ""
                   }`}
                 >
-                  <p className="font-mono text-xs text-muted">{clause.title}</p>
+                  <p className="text-[13px] text-muted">{clause.title}</p>
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{clause.text}</p>
                 </button>
               );
             })}
           </div>
-        </GlassCard>
+        </Panel>
 
-        <GlassCard className="sticky top-4 h-fit">
+        <Panel className="sticky top-4 h-fit">
           <h2 className="font-display mb-3 text-lg font-semibold">Cláusula señalada</h2>
           {!selectedAnalysis ? (
             <p className="text-sm text-muted">Selecciona una cláusula resaltada.</p>
           ) : (
             <div className="space-y-3">
               <RiskBadge level={selectedAnalysis.risk_level} />
-              <p className="font-mono text-xs uppercase text-muted">{selectedAnalysis.category}</p>
+              <p className="text-[13px] font-medium capitalize text-muted">{selectedAnalysis.category}</p>
               <p className="text-sm text-ink">{selectedAnalysis.explanation}</p>
               <blockquote
-                className="rounded-lg border-l-2 pl-3 font-mono text-xs leading-relaxed text-muted"
+                className="rounded-lg border-l-2 pl-3 text-[13px] leading-relaxed text-muted"
                 style={{ borderColor: riskColor(selectedAnalysis.risk_level) }}
               >
                 {selectedAnalysis.quoted_evidence}
               </blockquote>
-              <p className="font-mono text-[10px] text-muted-soft">
+              <p className="text-[13px] text-muted">
                 Detectado por: {selectedAnalysis.detected_by}
               </p>
               {selectedAnalysis.requires_priority_review && (
-                <p className="text-xs text-[var(--risk-medium)]">
+                <p className="text-[13px] text-[var(--risk-medium)]">
                   ⚠ Revisión prioritaria: {selectedAnalysis.discrepancy_reason}
                 </p>
               )}
@@ -162,8 +162,8 @@ export default function ContractPage() {
                   disabled={selectedFlag.human_reviewed || reviewing !== null}
                   className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium disabled:opacity-50"
                   style={{
-                    background: selectedFlag.human_reviewed ? "rgba(52,211,153,0.15)" : brand.colors.indigoBg,
-                    color: selectedFlag.human_reviewed ? "#34d399" : brand.colors.indigo,
+                    background: selectedFlag.human_reviewed ? "rgba(52,211,153,0.15)" : brand.colors.blueBg,
+                    color: selectedFlag.human_reviewed ? "#34d399" : brand.colors.blueLight,
                   }}
                 >
                   {reviewing ? (
@@ -176,7 +176,7 @@ export default function ContractPage() {
               )}
             </div>
           )}
-        </GlassCard>
+        </Panel>
       </div>
     </div>
   );
