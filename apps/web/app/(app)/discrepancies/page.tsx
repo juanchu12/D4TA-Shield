@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertOctagon, Loader2 } from "lucide-react";
-import { Panel, RiskBadge } from "@/components";
-import { listContracts, getDiscrepancies } from "@/lib/api";
-import { brand, type RiskLevel } from "@/lib/brand";
+import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { ClauseResult } from "@/components/ClauseResult";
+import { EmptyState, Loading, Notice, PageHead } from "@/components";
+import { ApiError, clearToken, getDiscrepancies, listContracts } from "@/lib/api";
+import type { RiskLevel } from "@/lib/brand";
+import { friendlyError } from "@/lib/labels";
 
 type Discrepancy = {
   clause_id: string;
@@ -13,84 +16,129 @@ type Discrepancy = {
   risk_level: RiskLevel;
   explanation: string;
   quoted_evidence: string;
-  discrepancy_reason?: string;
+  detected_by?: string;
+  discrepancy_reason?: string | null;
 };
 
-export default function DiscrepanciesPage() {
-  const [items, setItems] = useState<{ contractId: string; filename: string; discrepancies: Discrepancy[] }[]>([]);
-  const [loading, setLoading] = useState(true);
+type Group = { contractId: string; filename: string; discrepancies: Discrepancy[] };
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        const { data: contracts } = await listContracts();
-        const withDisc = contracts.filter((c) => c.discrepancy_count > 0);
-        const results = await Promise.all(
-          withDisc.map(async (c) => {
-            const res = await getDiscrepancies(c.id);
-            return {
-              contractId: c.id,
-              filename: c.filename,
-              discrepancies: res.data as Discrepancy[],
-            };
-          }),
-        );
-        setItems(results.filter((r) => r.discrepancies.length > 0));
-      } finally {
-        setLoading(false);
-      }
+export default function DiscrepanciesPage() {
+  const router = useRouter();
+  const [items, setItems] = useState<Group[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<{ message: string; expired: boolean } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data: contracts } = await listContracts();
+      const withDisc = contracts.filter((c) => c.discrepancy_count > 0);
+      const results = await Promise.all(
+        withDisc.map(async (c) => {
+          const res = await getDiscrepancies(c.id);
+          return {
+            contractId: c.id,
+            filename: c.filename,
+            discrepancies: res.data as Discrepancy[],
+          };
+        }),
+      );
+      setItems(results.filter((r) => r.discrepancies.length > 0));
+    } catch (err) {
+      setError({
+        message: friendlyError(err, "No se han podido cargar las discrepancias. Inténtalo de nuevo."),
+        expired: err instanceof ApiError && err.status === 401,
+      });
+    } finally {
+      setLoading(false);
     }
-    load();
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function logout() {
+    clearToken();
+    router.push("/login");
+    router.refresh();
+  }
+
+  const total = items.reduce((sum, g) => sum + g.discrepancies.length, 0);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display flex items-center gap-2 text-3xl font-bold text-ink">
-          <AlertOctagon style={{ color: brand.colors.riskMedium }} />
-          Discrepancias
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Cláusulas donde la capa de reglas y el LLM no coincidieron — revisión prioritaria.
-        </p>
-      </div>
+    <div className="app-stack">
+      <PageHead
+        title="Discrepancias"
+        lede="Cláusulas que conviene revisar primero: las reglas y el modelo de lenguaje no coinciden, o el modelo no pudo citar el texto que motiva su resultado."
+      />
 
       {loading ? (
-        <div className="flex items-center gap-2 text-muted">
-          <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
-        </div>
+        <Loading>Cargando discrepancias…</Loading>
+      ) : error ? (
+        <Notice
+          tone="error"
+          actions={
+            <>
+              <button type="button" className="btn btn--secondary btn--sm" onClick={load}>
+                Reintentar
+              </button>
+              {error.expired && (
+                <button type="button" className="btn btn--sm" onClick={logout}>
+                  Cerrar sesión
+                </button>
+              )}
+            </>
+          }
+        >
+          {error.message}
+        </Notice>
       ) : items.length === 0 ? (
-        <Panel>
-          <p className="text-muted">No hay discrepancias pendientes.</p>
-        </Panel>
-      ) : (
-        items.map(({ contractId, filename, discrepancies }) => (
-          <Panel key={contractId}>
-            <Link href={`/contracts/${contractId}`} className="font-display text-lg font-semibold text-[var(--blue-light)]">
-              {filename}
+        <EmptyState
+          title="No hay discrepancias"
+          action={
+            <Link href="/dashboard" className="btn">
+              Ver contratos
             </Link>
-            <div className="mt-4 space-y-3">
-              {discrepancies.map((d) => (
-                <div
-                  key={d.clause_id}
-                  className="rounded-xl border border-[var(--border)] p-4"
-                  style={{ background: "rgba(245,165,36,0.06)" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <RiskBadge level={d.risk_level} />
-                    <span className="text-[13px] text-muted">{d.category}</span>
-                  </div>
-                  <p className="mt-2 text-sm">{d.explanation}</p>
-                  <blockquote className="mt-2 text-[13px] text-muted">{d.quoted_evidence}</blockquote>
-                  {d.discrepancy_reason && (
-                    <p className="mt-2 text-[13px] text-[var(--risk-medium)]">{d.discrepancy_reason}</p>
-                  )}
+          }
+        >
+          Ninguno de tus contratos analizados tiene cláusulas con revisión prioritaria. Cuando el análisis de un
+          contrato encuentre alguna, aparecerá aquí.
+        </EmptyState>
+      ) : (
+        <>
+          <p className="text-muted" role="status">
+            {total} {total === 1 ? "cláusula" : "cláusulas"} en {items.length} {items.length === 1 ? "contrato" : "contratos"}.
+          </p>
+          <div className="app-stack">
+            {items.map(({ contractId, filename, discrepancies }) => (
+              <section key={contractId} className="surface group" aria-labelledby={`g-${contractId}`}>
+                <div className="group__head">
+                  <h2 id={`g-${contractId}`} className="group__title font-display">
+                    {filename}
+                  </h2>
+                  <Link href={`/contracts/${contractId}`} className="link link--block">
+                    Abrir contrato
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
                 </div>
-              ))}
-            </div>
-          </Panel>
-        ))
+                {discrepancies.map((d) => (
+                  <div key={d.clause_id} className="finding">
+                    <ClauseResult
+                      level={d.risk_level}
+                      category={d.category}
+                      explanation={d.explanation}
+                      evidence={d.quoted_evidence}
+                      detectedBy={d.detected_by ?? ""}
+                      priorityReason={d.discrepancy_reason ?? ""}
+                    />
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

@@ -54,6 +54,8 @@ cp .env.example .env.local
 npm run dev
 ```
 
+El login no precarga ninguna cuenta. En local, escribe a mano una de las cuentas que crea `php bin/console app:seed-demo` (ver [README-DEPLOY.md](README-DEPLOY.md)). Pantallas y sistema de componentes: [Fase 3 — Frontend](apps/web/README-PHASE3.md).
+
 ### Full stack Docker
 
 ```bash
