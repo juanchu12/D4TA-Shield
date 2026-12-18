@@ -1,5 +1,4 @@
-export { GlassCard } from "./GlassCard";
+export { Panel } from "./Panel";
 export { Logo } from "./Logo";
-export { CategoryTag } from "./CategoryTag";
 export { LegalDisclaimer } from "./LegalDisclaimer";
 export { RiskBadge } from "./RiskBadge";

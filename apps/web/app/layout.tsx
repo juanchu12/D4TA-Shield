@@ -1,5 +1,15 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  COMPANY,
+  OG_IMAGE_ALT,
+  OG_IMAGE_URL,
+  PRODUCT_NAME,
+  SEO_DESCRIPTION,
+  SEO_TITLE,
+  SITE_URL,
+  THEME_COLOR,
+} from "@/lib/seo";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -14,16 +24,27 @@ const sans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "D4TA Shield · LegalTech",
-  description: "Analista de riesgo contractual — segunda lectura antes de la firma",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SEO_TITLE, template: `%s · ${PRODUCT_NAME}` },
+  description: SEO_DESCRIPTION,
+  applicationName: PRODUCT_NAME,
+  publisher: COMPANY.name,
+  // El canonical se declara por página pública (un canonical en el layout se heredaría en /login).
+  openGraph: {
+    type: "website",
+    siteName: PRODUCT_NAME,
+    locale: "es_ES",
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: OG_IMAGE_ALT }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: [OG_IMAGE_URL],
+  },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -33,13 +54,15 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: THEME_COLOR,
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen font-sans antialiased">
-        <div className="ambient-mesh" aria-hidden />
-        {children}
-      </body>
+    <html lang="es" className={`${display.variable} ${sans.variable}`}>
+      <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );
 }

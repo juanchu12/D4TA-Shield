@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { brand } from "@/lib/brand";
 
@@ -21,11 +19,7 @@ export function Logo({ size = "md", showWordmark = true, className = "" }: LogoP
     <div className={`flex items-center gap-3 ${className}`}>
       <div
         className="relative shrink-0 overflow-hidden rounded-lg"
-        style={{
-          width: s.badge,
-          height: s.badge,
-          boxShadow: `0 0 18px ${brand.colors.indigo}55`,
-        }}
+        style={{ width: s.badge, height: s.badge }}
       >
         <Image
           src="/brand/badge.png"
@@ -37,17 +31,9 @@ export function Logo({ size = "md", showWordmark = true, className = "" }: LogoP
         />
       </div>
       {showWordmark && (
-        <div className="leading-tight">
-          <div
-            className={`font-display font-semibold tracking-tight text-ink ${s.text}`}
-            style={{ letterSpacing: "-0.02em" }}
-          >
-            {brand.product}
-          </div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
-            {brand.category}
-          </div>
-        </div>
+        <span className={`font-display font-semibold tracking-tight text-ink ${s.text}`}>
+          {brand.product}
+        </span>
       )}
     </div>
   );

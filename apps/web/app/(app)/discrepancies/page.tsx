@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertOctagon, Loader2 } from "lucide-react";
-import { GlassCard, RiskBadge } from "@/components";
+import { Panel, RiskBadge } from "@/components";
 import { listContracts, getDiscrepancies } from "@/lib/api";
 import { brand, type RiskLevel } from "@/lib/brand";
 
@@ -61,35 +61,35 @@ export default function DiscrepanciesPage() {
           <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
         </div>
       ) : items.length === 0 ? (
-        <GlassCard>
+        <Panel>
           <p className="text-muted">No hay discrepancias pendientes.</p>
-        </GlassCard>
+        </Panel>
       ) : (
         items.map(({ contractId, filename, discrepancies }) => (
-          <GlassCard key={contractId}>
-            <Link href={`/contracts/${contractId}`} className="font-display text-lg font-semibold text-[var(--indigo)]">
+          <Panel key={contractId}>
+            <Link href={`/contracts/${contractId}`} className="font-display text-lg font-semibold text-[var(--blue-light)]">
               {filename}
             </Link>
             <div className="mt-4 space-y-3">
               {discrepancies.map((d) => (
                 <div
                   key={d.clause_id}
-                  className="rounded-xl border border-[var(--glass-brd)] p-4"
+                  className="rounded-xl border border-[var(--border)] p-4"
                   style={{ background: "rgba(245,165,36,0.06)" }}
                 >
                   <div className="flex items-center gap-2">
                     <RiskBadge level={d.risk_level} />
-                    <span className="font-mono text-xs text-muted">{d.category}</span>
+                    <span className="text-[13px] text-muted">{d.category}</span>
                   </div>
                   <p className="mt-2 text-sm">{d.explanation}</p>
-                  <blockquote className="mt-2 font-mono text-xs text-muted">{d.quoted_evidence}</blockquote>
+                  <blockquote className="mt-2 text-[13px] text-muted">{d.quoted_evidence}</blockquote>
                   {d.discrepancy_reason && (
-                    <p className="mt-2 text-xs text-[var(--risk-medium)]">{d.discrepancy_reason}</p>
+                    <p className="mt-2 text-[13px] text-[var(--risk-medium)]">{d.discrepancy_reason}</p>
                   )}
                 </div>
               ))}
             </div>
-          </GlassCard>
+          </Panel>
         ))
       )}
     </div>

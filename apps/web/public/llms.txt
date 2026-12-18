@@ -1,0 +1,33 @@
+# D4TA Shield
+
+> Escanea borradores de contrato y marca cláusulas de riesgo antes de que comercial firme. Es una herramienta de apoyo a la revisión: no sustituye a un abogado ni ofrece asesoramiento legal.
+
+D4TA Shield es una aplicación web de D4TA (Terrassa, Barcelona) para dar una segunda lectura a un contrato antes de firmarlo.
+
+## Qué hace
+
+- Lee borradores de contrato en PDF o DOCX y los separa cláusula por cláusula.
+- Puntúa el riesgo de cada cláusula (bajo, medio o alto) y cita el texto literal de la cláusula que motiva la clasificación.
+- Combina reglas deterministas con un modelo de lenguaje y señala las cláusulas donde ambos no coinciden, para revisarlas primero.
+- Permite que una persona marque como revisadas las cláusulas de riesgo alto, con registro de auditoría.
+
+## Para quién es
+
+- Equipos comerciales que firman antes de que lo lea un abogado.
+- Empresas con contratos internacionales.
+- Empresas sin departamento legal propio.
+
+## Límites
+
+- Es una ayuda a la revisión, no asesoramiento legal ni un sustituto de un abogado.
+- Señala patrones de riesgo en cláusulas concretas; no emite un veredicto de "firmar o no firmar". La decisión final es siempre humana.
+- Puede equivocarse u omitir riesgos: el resultado debe revisarlo una persona cualificada.
+- El acceso a la aplicación requiere cuenta; las pantallas de trabajo no son públicas.
+
+## Enlaces
+
+- [D4TA Shield (portada)](https://shield.yourd4ta.com/): descripción pública y acceso a la aplicación.
+- [Ficha de producto en yourd4ta.com](https://yourd4ta.com/productos/shield)
+- [D4TA](https://yourd4ta.com/): sitio de la empresa.
+- [Contacto](https://yourd4ta.com/contacto)
+- [LinkedIn de D4TA](https://www.linkedin.com/company/d4ta/)

@@ -3,15 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Upload, FileText, Loader2 } from "lucide-react";
-import { GlassCard, RiskBadge } from "@/components";
+import { Panel, RiskBadge } from "@/components";
 import {
   analyzeContract,
   listContracts,
   uploadContract,
   type ContractSummary,
 } from "@/lib/api";
-import { brand } from "@/lib/brand";
-
 export default function DashboardPage() {
   const [contracts, setContracts] = useState<ContractSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,8 +53,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-sm text-muted">Borradores en revisión antes de firma</p>
         </div>
         <label
-          className="flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white"
-          style={{ background: brand.colors.indigo }}
+          className="btn-primary cursor-pointer px-4 py-2.5 text-sm"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           Subir borrador
@@ -67,20 +64,20 @@ export default function DashboardPage() {
       {loading ? (
         <p className="text-muted">Cargando…</p>
       ) : contracts.length === 0 ? (
-        <GlassCard>
+        <Panel>
           <p className="text-muted">No hay contratos. Sube un PDF o DOCX para empezar.</p>
-        </GlassCard>
+        </Panel>
       ) : (
         <div className="grid gap-4">
           {contracts.map((c) => (
             <Link key={c.id} href={`/contracts/${c.id}`}>
-              <GlassCard className="transition hover:border-[var(--indigo)]">
+              <Panel className="transition hover:border-[var(--blue-light)]">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex gap-3">
-                    <FileText className="mt-1 h-5 w-5 text-[var(--indigo)]" />
+                    <FileText className="mt-1 h-5 w-5 text-[var(--blue-light)]" />
                     <div>
                       <h2 className="font-medium text-ink">{c.filename}</h2>
-                      <p className="mt-1 font-mono text-xs text-muted">
+                      <p className="mt-1 text-[13px] text-muted">
                         {c.status} · {c.clause_count} cláusulas
                         {c.discrepancy_count > 0 && ` · ${c.discrepancy_count} discrepancias`}
                       </p>
@@ -92,7 +89,7 @@ export default function DashboardPage() {
                     <RiskBadge level="bajo" count={c.risk_counts.bajo} />
                   </div>
                 </div>
-              </GlassCard>
+              </Panel>
             </Link>
           ))}
         </div>
