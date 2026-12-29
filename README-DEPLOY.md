@@ -12,11 +12,13 @@ Dos modos soportados. En ambos casos el motor Python (`shield-engine`) **nunca**
 cd apps/web
 cp .env.example .env.local
 # NEXT_PUBLIC_API_URL=https://api-shield.yourd4ta.com
-npm install && npm run pages:build
-npx wrangler pages deploy .open-next/assets --project-name=shield
+# NEXT_PUBLIC_SITE_URL=https://shield.yourd4ta.com
+npm ci && npm run deploy
 ```
 
-GitHub Actions (`.github/workflows/deploy-web.yml`) automatiza esto en push a `main`.
+`npm run deploy` construye con OpenNext y publica el Worker (`wrangler.jsonc`, nombre `d4ta-shield-web`). Hace falta un token de Cloudflare con permiso de Workers; el token de DDNS no puede publicar el frontend.
+
+GitHub Actions (`.github/workflows/deploy-web.yml`) automatiza esto en push a `main`. Secretos: `CF_API_TOKEN` y `CF_ACCOUNT_ID` (también valen `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`). Si falta `SHIELD_API_URL`, el build usa `https://api-shield.yourd4ta.com`.
 
 ### 2. Backend en Proxmox (VM Docker)
 
@@ -83,7 +85,7 @@ docker compose up --build -d
 
 | Workflow | Trigger | Acción |
 |----------|---------|--------|
-| `deploy-web.yml` | push `main` (apps/web) | Build + deploy Cloudflare Pages |
+| `deploy-web.yml` | push `main` (apps/web) | Build OpenNext + deploy Worker de Cloudflare |
 | `docker-build.yml` | push `main` | Build imágenes shield-api + shield-engine → registry |
 
 En Proxmox, un webhook o script pull+compose recrea los contenedores tras push al registry.

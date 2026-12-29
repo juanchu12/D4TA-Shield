@@ -50,7 +50,7 @@ npm run dev
 
 Comprobaciones: `npx tsc --noEmit`, `npm run build` y `npm run check:seo`.
 
-Build Cloudflare Pages: `npm run pages:build && npm run deploy`
+Build y deploy del Worker de Cloudflare: `npm run deploy`
 
 ## Decisiones
 
