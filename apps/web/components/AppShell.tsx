@@ -5,11 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, AlertOctagon, LogOut } from "lucide-react";
 import { Logo, LegalDisclaimer } from "@/components";
 import { clearToken } from "@/lib/api";
-import { brand } from "@/lib/brand";
 
 const nav = [
-  { href: "/dashboard", label: "Contratos", icon: LayoutDashboard },
-  { href: "/discrepancies", label: "Discrepancias", icon: AlertOctagon },
+  { href: "/dashboard", match: ["/dashboard", "/contracts"], label: "Contratos", icon: LayoutDashboard },
+  { href: "/discrepancies", match: ["/discrepancies"], label: "Discrepancias", icon: AlertOctagon },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -23,50 +22,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-[var(--border)] bg-[var(--void2)] px-4 py-5">
-        <div className="mb-6 px-1">
-          <Logo size="sm" />
+    <div className="app">
+      <header className="app-bar">
+        <div className="wrap app-bar__inner">
+          <Link href="/dashboard" className="app-bar__brand" aria-label="D4TA Shield: ir a Contratos">
+            <Logo size="sm" />
+          </Link>
+          <nav className="app-nav" aria-label="Principal">
+            {nav.map(({ href, match, label, icon: Icon }) => {
+              const active = match.some((m) => pathname === m || pathname.startsWith(m + "/"));
+              return (
+                <Link key={href} href={href} aria-current={active ? "page" : undefined}>
+                  <Icon className="h-4 w-4" aria-hidden />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+          <button type="button" onClick={logout} className="btn btn--quiet btn--sm app-bar__logout">
+            <LogOut className="h-4 w-4" aria-hidden />
+            Cerrar sesión
+          </button>
         </div>
-        <nav className="flex flex-1 flex-col gap-1">
-          {nav.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(href + "/");
-            return (
-              <Link
-                key={href}
-                href={href}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition"
-                style={{
-                  color: active ? brand.colors.blueLight : brand.colors.muted,
-                  background: active ? brand.colors.blueBg : "transparent",
-                }}
-              >
-                <Icon className="h-4 w-4" />
-                <span className={active ? "font-medium text-ink" : ""}>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <button
-          type="button"
-          onClick={logout}
-          className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted hover:text-[var(--risk-high)]"
-        >
-          <LogOut className="h-4 w-4" />
-          Cerrar sesión
-        </button>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b border-[var(--border)] bg-[var(--void)] px-6 py-3">
-          <p className="text-sm text-muted">
-            {brand.company} · {brand.tagline}
-          </p>
-          <div className="mt-3">
-            <LegalDisclaimer compact />
-          </div>
-        </header>
-        <main className="flex-1 overflow-auto p-6">{children}</main>
-      </div>
+      </header>
+
+      <main id="main" className="app-main">
+        <div className="wrap app-stack">
+          <LegalDisclaimer compact />
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

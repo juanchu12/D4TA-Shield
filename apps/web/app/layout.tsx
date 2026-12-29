@@ -61,8 +61,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable}`}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html lang="es" data-scroll-behavior="smooth" className={`${display.variable} ${sans.variable}`}>
+      <body className="min-h-screen font-sans antialiased">
+        <a href="#main" className="skip-link">
+          Saltar al contenido
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

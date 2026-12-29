@@ -1,14 +1,12 @@
-import { riskColor, type RiskLevel } from "@/lib/brand";
+import type { RiskLevel } from "@/lib/brand";
+import { RISK_LABEL } from "@/lib/labels";
 
-export function RiskBadge({ level, count }: { level: RiskLevel; count?: number }) {
-  const color = riskColor(level);
+/** Nivel de riesgo siempre con texto (nunca solo color). Con `count` muestra el número de cláusulas. */
+export function RiskBadge({ level, count, prefix = false }: { level: RiskLevel; count?: number; prefix?: boolean }) {
   return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold capitalize"
-      style={{ background: `${color}22`, color }}
-    >
-      {level}
-      {count !== undefined && <span className="font-display text-sm font-bold">{count}</span>}
+    <span className={`badge badge--${level}`}>
+      {prefix ? `Riesgo ${level}` : RISK_LABEL[level]}
+      {count !== undefined && <span className="badge__count">{count}</span>}
     </span>
   );
 }
